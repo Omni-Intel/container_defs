@@ -1,0 +1,55 @@
+name: Build nRF52840 Firmware (NCS Container)
+
+on:
+  push:
+    branches: [main, "dev/**"]
+  pull_request:
+
+jobs:
+  build-nrf52840:
+    runs-on: self-hosted
+    container:
+      image: 172.16.4.2:5000/toolchain/ncs:v3.4.1
+      volumes:
+        - ncs-ccache:/home/ncs/.cache/ccache
+
+    steps:
+      - name: Checkout firmware repository
+        uses: actions/checkout@v4
+
+      - name: Verify NCS toolchain environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          id
+          west --version
+          west topdir
+          cmake --version
+          ninja --version
+          arm-zephyr-eabi-gcc --version | head -n 1
+
+      - name: Build nRF52840 firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          west build \
+            -b nrf52840dk/nrf52840 \
+            -p always \
+            -d "${GITHUB_WORKSPACE}/build" \
+            "${GITHUB_WORKSPACE}"
+
+      - name: Show CCache statistics
+        shell: bash
+        if: always()
+        run: ccache -s || true
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nrf52840-firmware
+          path: |
+            build/**/zephyr/zephyr.elf
+            build/**/zephyr/zephyr.hex
+            build/**/zephyr/zephyr.bin
+            build/**/zephyr/.config
+          if-no-files-found: error

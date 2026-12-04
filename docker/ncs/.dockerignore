@@ -1,0 +1,40 @@
+# Ignore Git metadata and local VCS files
+.git
+.gitignore
+.gitattributes
+
+# Ignore local build outputs, test artifacts, and caches
+build/
+out/
+dist/
+tmp/
+.cache/
+*.log
+*.tmp
+
+# Ignore local credentials, keys, and environment files
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.ssh/
+.aws/
+.docker/
+
+# Ignore editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Ignore docs and CI examples not needed in image build context
+README.md
+examples/
+scripts/build.sh
+scripts/test.sh
